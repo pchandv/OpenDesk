@@ -1,6 +1,6 @@
 # Developing OpenDesk
 
-Clone this repository and open its root in VS Code. No package install or build is required.
+Clone this repository and open its root in VS Code. The built studios are checked in for GitHub Pages. For development, use Node 22 or newer, run `npm ci`, then `npm run build` after editing src. Commit both source and studios output. The classic desktop shell loads the React apps on demand. Run `npm run dev` for a local Vite server or use the static server below.
 
 1. From the integrated terminal, run `py -m http.server 8080 --bind 127.0.0.1` on Windows or `python3 -m http.server 8080 --bind 127.0.0.1` on macOS or Linux.
 2. Press F5 to launch Chrome, or open http://localhost:8080/ directly.
