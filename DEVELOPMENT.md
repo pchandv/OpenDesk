@@ -9,3 +9,13 @@ Clone this repository and open its root in VS Code. The built studios are checke
 5. For offline testing use a fresh profile, wait for the service worker to activate, reload, then enable Offline in DevTools and reload again. Bump the cache version in sw.js when changing the app shell. The external Toolbox link needs a network connection.
 
 GitHub Pages publishes main. Use a feature branch for changes and review the diff before merging.
+
+## Editable projects
+
+Use **Save project** in Writer, Sheets or Paint Studio. Each save creates a new .odesk snapshot. Open it from **My files**. Download a project from File Explorer to keep an editable backup, then use Import files to bring it back. Project files are versioned JSON up to 16 MB. They store document structure, sheet cells including formulas, or two PNG layers with visibility and opacity. Undo history is session-only. Standard exports remain separate.
+
+## Project regression checks
+
+From the repository root, run `python -m http.server 8181 --bind 127.0.0.1`. In a second terminal, install Python Playwright with `python -m pip install playwright`, run `python -m playwright install chromium`, and run `python tests/projects.py`. Optionally set CHROMIUM_PATH to an existing Chromium executable. The test uses a temporary browser profile and checks all three studios, including offline reopening and importing a downloaded backup.
+
+When releasing a changed studio bundle, update its version query in desktop.js and sw.js, update the desktop script query in index.html and sw.js, and bump the worker cache name together.
