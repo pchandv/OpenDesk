@@ -29,7 +29,28 @@ function snap(w,right){
   w.style.height='calc(100dvh - 125px)'
   place(w,right?innerWidth/2+3:4,8)
 }
-function launch(i){
+async function reopen(file){
+  let project
+  try{
+    if(file.blob.size>16*1024*1024)throw Error()
+    project=JSON.parse(await file.blob.text())
+    if(project?.format!=='OpenDesk'||project.version!==1||![1,2,4].includes(project.app)||
+      typeof project.name!=='string'||project.name.length>80||!project.data||typeof project.data!=='object')throw Error()
+  }catch{
+    alert('Cannot open this project. Choose an OpenDesk v1 file up to 16 MB.')
+    return
+  }
+  launch(project.app,project)
+}
+function launch(i,project=null){
+  if(project&&panes.has(i)){
+    if(!confirm('Replace the open '+apps[i][0]+' window? Save unsaved work first.'))return
+    const old=panes.get(i)
+    old.unmount?.()
+    old.remove()
+    old.tab.remove()
+    panes.delete(i)
+  }
   closeMenu()
   $('#context').hidden=true
   if(panes.has(i)){
@@ -73,8 +94,8 @@ function launch(i){
     w.style.width='min(850px,95vw)'
     body.classList.add('studio')
     body.textContent='Opening studio…'
-    import('./studios/apps.js').then(({mount})=>{
-      if(w.isConnected){body.replaceChildren();w.unmount=mount(body,i)}
+    import('./studios/apps.js?v=4').then(({mount})=>{
+      if(w.isConnected){body.replaceChildren();w.unmount=mount(body,i,project)}
     }).catch(()=>body.textContent='Studio could not load. Check your connection and reload.')
   }
   else if(i===9)game(body)
@@ -152,7 +173,7 @@ function download(data,name){
 }
 function files(body,bin){
   const w=body.parentNode
-  body.innerHTML='<p>Copies stay in this browser. Clearing site data removes them.</p>'
+  body.innerHTML='<p>Open .odesk projects here. Download a backup before clearing browser data.</p>'
   if(!bin){
     const field=document.createElement('input')
     field.type='file'
@@ -174,10 +195,11 @@ function files(body,bin){
       for(const f of rows){
         const row=document.createElement('div'),label=document.createElement('b')
         row.className='file'
-        label.textContent=f.name+' · '+f.blob.size+' bytes'
+        label.textContent=f.name+' · '+f.blob.size+ ' bytes'+(f.saved?' · '+new Date(f.saved).toLocaleString():'')
         row.append(label)
         list.append(row)
         if(!bin){
+          if(/\.odesk$/i.test(f.name))button(row,'Open project',()=>reopen(f))
           button(row,'Download',()=>download(f.blob,f.name))
           if(/\.txt$/i.test(f.name)&&f.blob.size<2000000)button(row,'Open in Notepad',async()=>{
             const value=await f.blob.text()
