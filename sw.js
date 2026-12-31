@@ -1,5 +1,5 @@
-const version = 'opendesk-shell-2'
-const shell = ['./','./index.html','./desktop.js','./app.webmanifest','./icon.svg']
+const version = 'opendesk-shell-3'
+const shell = ['./','./index.html','./desktop.js','./app.webmanifest','./icon.svg','./studios/apps.js','./studios/es.js']
 self.addEventListener('install', e => e.waitUntil(caches.open(version).then(c => c.addAll(shell))))
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys =>
   Promise.all(keys.filter(k => k.startsWith('opendesk-shell-') && k !== version).map(k => caches.delete(k))))))
