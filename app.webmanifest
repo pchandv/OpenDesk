@@ -1,0 +1,10 @@
+{
+  "name": "OpenDesk",
+  "short_name": "OpenDesk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#103449",
+  "theme_color": "#10263b",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]
+}
