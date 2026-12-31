@@ -1,6 +1,9 @@
 import React, { useState as state, useRef as ref, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { Office, Sheet, Trip } from "./work";
+import { Trip } from "./work";
+import Paint from "./Paint";
+import Writer from "./Writer";
+import Sheets from "./Sheets";
 declare function modify(
   action: (s: IDBObjectStore) => IDBRequest,
 ): Promise<boolean>;
@@ -47,152 +50,6 @@ function blob(c: HTMLCanvasElement, type = "image/png", quality = 1) {
       type,
       quality,
     ),
-  );
-}
-function Paint() {
-  const [tool, T] = state("Brush"),
-    [ink, I] = state("#275ad9"),
-    [size, S] = state(6),
-    [layer, L] = state(1);
-  const canvas = ref<HTMLCanvasElement>(null),
-    layers = ref<HTMLCanvasElement[]>([]),
-    undo = ref<any[]>([]),
-    redo = ref<any[]>([]),
-    drag = ref<any>(null);
-  function render() {
-    const c = canvas.current.getContext("2d");
-    c.fillStyle = "white";
-    c.fillRect(0, 0, 960, 540);
-    layers.current.forEach((l) => c.drawImage(l, 0, 0));
-  }
-  useEffect(() => {
-    layers.current = [0, 1].map(() =>
-      Object.assign(document.createElement("canvas"), {
-        width: 960,
-        height: 540,
-      }),
-    );
-    render();
-  }, []);
-  function ctx(i = layer) {
-    return layers.current[i].getContext("2d");
-  }
-  function snapshot(i = layer) {
-    return { i, data: ctx(i).getImageData(0, 0, 960, 540) };
-  }
-  function record() {
-    undo.current.push(snapshot());
-    if (undo.current.length > 20) undo.current.shift();
-    redo.current = [];
-  }
-  function back(from, to) {
-    const v = from.current.pop();
-    if (v) {
-      to.current.push(snapshot(v.i));
-      ctx(v.i).putImageData(v.data, 0, 0);
-      render();
-    }
-  }
-  function point(e) {
-    const r = canvas.current.getBoundingClientRect();
-    return [
-      ((e.clientX - r.left) * 960) / r.width,
-      ((e.clientY - r.top) * 540) / r.height,
-    ];
-  }
-  function stroke(e) {
-    if (drag.current?.id !== e.pointerId) return;
-    const [x, y] = point(e),
-      { a, b } = drag.current,
-      c = ctx(),
-      free = tool === "Brush" || tool === "Eraser";
-    if (!free) c.putImageData(undo.current.at(-1).data, 0, 0);
-    c.globalCompositeOperation =
-      tool === "Eraser" ? "destination-out" : "source-over";
-    c.strokeStyle = ink;
-    c.lineCap = "round";
-    c.lineWidth = size;
-    c.beginPath();
-    if (tool === "Box") c.rect(a, b, x - a, y - b);
-    else if (tool === "Oval")
-      c.ellipse(
-        (a + x) / 2,
-        (b + y) / 2,
-        Math.abs(x - a) / 2,
-        Math.abs(y - b) / 2,
-        0,
-        0,
-        Math.PI * 2,
-      );
-    else {
-      c.moveTo(a, b);
-      c.lineTo(x + 0.001, y);
-      if (free) drag.current = { a: x, b: y, id: e.pointerId };
-    }
-    c.stroke();
-    render();
-  }
-  return (
-    <>
-      <div className="tools">
-        {["Brush", "Eraser", "Line", "Box", "Oval"].map((t) => (
-          <button key={t} aria-pressed={tool === t} onClick={() => T(t)}>
-            {t}
-          </button>
-        ))}
-        <input
-          aria-label="Ink"
-          type="color"
-          value={ink}
-          onChange={(e) => I(e.target.value)}
-        />
-        <input
-          aria-label="Width"
-          type="range"
-          min="1"
-          max="60"
-          value={size}
-          onChange={(e) => S(+e.target.value)}
-        />
-        {size}px
-      </div>
-      <canvas
-        width="960"
-        height="540"
-        ref={canvas}
-        style={{ touchAction: "none", cursor: "crosshair" }}
-        onPointerDown={(e) => {
-          if (drag.current) return;
-          record();
-          const [a, b] = point(e);
-          drag.current = { a, b, id: e.pointerId };
-          e.currentTarget.setPointerCapture(e.pointerId);
-          stroke(e);
-        }}
-        onPointerMove={stroke}
-        onLostPointerCapture={() => (drag.current = null)}
-      />
-      <select
-        aria-label="Active layer"
-        value={layer}
-        onChange={(e) => L(+e.target.value)}
-      >
-        <option value="1">Foreground</option>
-        <option value="0">Background</option>
-      </select>
-      <button onClick={() => back(undo, redo)}>Undo</button>
-      <button onClick={() => back(redo, undo)}>Redo</button>
-      <button
-        onClick={() => {
-          record();
-          ctx().clearRect(0, 0, 960, 540);
-          render();
-        }}
-      >
-        Clear layer
-      </button>
-      <Output make={async () => [await blob(canvas.current), "Painting.png"]} />
-    </>
   );
 }
 function ImageStudio() {
@@ -390,9 +247,9 @@ function PDF() {
     </>
   );
 }
-export function mount(el: HTMLElement, id: number) {
-  const App = [null, Office, Sheet, PDF, Paint, ImageStudio, Trip][id];
+export function mount(el: HTMLElement, id: number, project?: any) {
+  const App = [null, Writer, Sheets, PDF, Paint, ImageStudio, Trip][id];
   const root = createRoot(el);
-  root.render(<App />);
+  root.render(<App project={project} />);
   return () => root.unmount();
 }
