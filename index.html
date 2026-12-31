@@ -65,4 +65,4 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,#launche
 function clock(){let now=new Date();$('#time').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' · '+now.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});$('#recent').dataset.clock=$('#time').textContent}
 clock();setInterval(clock,10000)
 modes[readPref("mode",1)].click();draw()
-</script><script src="./desktop.js"></script></html>
+</script><script src="./desktop.js?v=3"></script></html>
