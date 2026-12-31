@@ -51,7 +51,9 @@ function launch(i){
   button(bar,'◨',()=>snap(w,true),'Snap right').className='snap'
   button(bar,'−',()=>{w.close();w.tab.classList.remove('active')},'Minimize')
   button(bar,'□',()=>w.classList.toggle('full'),'Maximize or restore')
-  button(bar,'×',()=>{w.close();w.remove();w.tab.remove();panes.delete(i)},'Close')
+  button(bar,'×',()=>{
+    if(w.unmount&&!confirm('Close this studio? Unsaved work will be lost.'))return
+    w.unmount?.();w.close();w.remove();w.tab.remove();panes.delete(i)},'Close')
   w.onpointerdown=()=>raise(w)
   w.onfocusin=()=>raise(w)
   let drag
@@ -67,6 +69,14 @@ function launch(i){
   }
   bar.onlostpointercapture=()=>drag=null
   if(i===0)editor(body)
+  else if(i>=1&&i<=6){
+    w.style.width='min(850px,95vw)'
+    body.classList.add('studio')
+    body.textContent='Opening studio…'
+    import('./studios/apps.js').then(({mount})=>{
+      if(w.isConnected){body.replaceChildren();w.unmount=mount(body,i)}
+    }).catch(()=>body.textContent='Studio could not load. Check your connection and reload.')
+  }
   else if(i===9)game(body)
   else if(i===13||i===14)files(body,i===14)
   else if(i===15)appearance(body)
